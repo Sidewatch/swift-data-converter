@@ -290,7 +290,8 @@ struct PHPSerializedParser {
     /// `S:` strings write a byte as `\` and two hex digits; N counts the bytes they stand for.
     private mutating func readEscapedBody(_ length: Int) throws(PHPSerializedError) -> ArraySlice<UInt8> {
         var out: [UInt8] = []
-        out.reserveCapacity(length)
+        // The declared length is the file's word: never more room than the bytes left could fill.
+        out.reserveCapacity(min(length, bytes.count - pos))
         while out.count < length {
             let b = try next()
             guard b == UInt8(ascii: "\\") else { out.append(b); continue }

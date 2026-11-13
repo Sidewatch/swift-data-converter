@@ -51,3 +51,4 @@ a CR LF pair ending one row, a last field with no terminator), `DataConverter`'s
   and restored: CSV fields unquoted, TSV unquoted, Markdown pipes unescaped, numeric columns not right-aligned, JSON
   keys left repeated, infinity written as a number, the taken suffix not skipped, a jq keyword left bare, a non-ASCII
   letter taken as a bare name — all caught.
+- 13 Nov 2026 — review. Fixed: `S:` with a declared length past the input reserved that many bytes and aborted (`PHPSerializedParser.readEscapedBody` reserves no more than the bytes left); `DotEnv.replacingValue` replaced only the first line of a value quoted over several, and dropped the CR of a bare value in a CRLF file. Three tests, each failing against the code before.

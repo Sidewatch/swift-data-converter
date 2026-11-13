@@ -44,6 +44,23 @@ final class DotEnvTests: XCTestCase {
         XCTAssertEqual(entries[8].value, "tab\there \"quoted\" $5")
     }
 
+    func testReplacingAValueThatRunsOverSeveralLinesReplacesAllOfThem() {
+        let text = "A=1\nKEY=\"-----BEGIN\nabc\n-----END\" # pem\nB=2\n"
+        let out = DotEnv.replacingValue(in: text, line: 2, with: "short")
+        XCTAssertEqual(out, "A=1\nKEY=\"short\" # pem\nB=2\n")
+        XCTAssertEqual(DotEnv.parse(out).map(\.value), ["1", "short", "2"], "no line of the old value is left behind")
+    }
+
+    func testReplacingAValueKeepsACRLFFilesLineEndings() {
+        let text = "A=one\r\nB=\"two\"\r\nC=three # note\r\n"
+        for line in 1...3 {
+            let out = DotEnv.replacingValue(in: text, line: line, with: "x")
+            XCTAssertEqual(
+                out.components(separatedBy: "\r\n").count, 4, "line \(line): every line still ends in CRLF: \(out.debugDescription)")
+            XCTAssertFalse(out.replacingOccurrences(of: "\r\n", with: "").contains("\n"), "line \(line): no bare line feed")
+        }
+    }
+
     func testReplacingAValueKeepsTheLineAroundItAndRoundTrips() {
         let text = "# c\nexport A = one # note\nB=\"two words\" # kept\nC='lit'\nD=plain\nE=\n"
         let a = DotEnv.replacingValue(in: text, line: 2, with: "uno")

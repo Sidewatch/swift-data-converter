@@ -127,6 +127,12 @@ final class PHPSerializedTests: XCTestCase {
         XCTAssertNoThrow(try read("a:3:{i:0;a:1:{i:0;i:1;}i:1;r:2;i:2;r:2;}"))
     }
 
+    func testAnEscapedStringDeclaringMoreBytesThanExistIsAnErrorNotAnAllocation() {
+        // `S:` reads its body a byte at a time; the length it declares is never room set aside.
+        XCTAssertEqual(error("S:999999999999999999:\"x\";")?.reason, .unexpectedEnd)
+        XCTAssertNoThrow(try read("S:2:\"a\\41\";"))
+    }
+
     func testLooksSerialized() {
         for yes in ["a:2:{", "  s:5:\"x", "O:8:\"stdClass\"", "N;", "b:1;", "i:-4;", "d:INF;", "C:3:", "E:11:", "S:1:"] {
             XCTAssertTrue(PHPSerialized.looksSerialized(yes), yes)

@@ -125,8 +125,15 @@ public enum DotEnv {
         rest = String(rest.dropFirst(leading.count))
         var comment = ""
         var wasQuoted = false
+        // A double-quoted value runs to its closing quote over the lines after it, as `parse`
+        // reads it: every line it covers is replaced, not the first alone.
+        var last = line - 1
         if rest.hasPrefix("\"") {
             wasQuoted = true
+            while closingDoubleQuote(in: rest) == nil, last + 1 < lines.count {
+                last += 1
+                rest += "\n" + lines[last]
+            }
             if let close = closingDoubleQuote(in: rest) { comment = String(rest[rest.index(after: close)...]) }
         } else if rest.hasPrefix("'") {
             wasQuoted = true
@@ -139,7 +146,10 @@ public enum DotEnv {
             wasQuoted || value.isEmpty
             || value.contains(where: { $0 == " " || $0 == "#" || $0 == "\"" || $0 == "'" || $0 == "\n" || $0 == "\t" })
         let rendered = needsQuotes ? "\"" + escape(value) + "\"" : value
-        lines[line - 1] = head + leading + rendered + comment
+        var rebuilt = head + leading + rendered + comment
+        // A CRLF file's line ends in a CR, which a bare value with no comment would lose.
+        if lines[last].hasSuffix("\r"), !rebuilt.hasSuffix("\r") { rebuilt += "\r" }
+        lines.replaceSubrange((line - 1)...last, with: [rebuilt])
         return lines.joined(separator: "\n")
     }
 
