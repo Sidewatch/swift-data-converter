@@ -51,4 +51,10 @@ a CR LF pair ending one row, a last field with no terminator), `DataConverter`'s
   and restored: CSV fields unquoted, TSV unquoted, Markdown pipes unescaped, numeric columns not right-aligned, JSON
   keys left repeated, infinity written as a number, the taken suffix not skipped, a jq keyword left bare, a non-ASCII
   letter taken as a bare name — all caught.
+- 2 Dec 2026 — `WordPressReadme` (`Support/`) over `Internal/` WordPressReadmeParser, WordPressReadmeText and
+  WordPressReadmeMarkdown: a port of WordPress.org's plugin readme parser read at wordpress.org 3b2b38e9, every rule
+  and its source in `Docs/WordPressReadme.md`. `WordPressReadmeTests` (23 tests); mutants, each run and restored: the
+  tag limit, the field-reading stop, section aliases, the backtick code trick, the HTML filter, kept line breaks, the
+  150-character cut, other sections folded into Description — all caught. Not followed, and said in the document:
+  triple-backtick fences, tables, repeated sections.
 - 13 Nov 2026 — review. Fixed: `S:` with a declared length past the input reserved that many bytes and aborted (`PHPSerializedParser.readEscapedBody` reserves no more than the bytes left); `DotEnv.replacingValue` replaced only the first line of a value quoted over several, and dropped the CR of a bare value in a CRLF file. Three tests, each failing against the code before.
